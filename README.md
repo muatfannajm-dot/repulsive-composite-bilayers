@@ -27,6 +27,10 @@ This repository contains the complete, deterministic codebase, machine-precision
    - **`La_{1.88}Sr_{0.12}CuO4 / LaNiO3` on `LaAlO3`** (Score `90.9/100`, `1.53%` mismatch): highest real-oxide Meissner stiffness $D_s(q_y) = +0.299$ (`2.56×`).
    - **Rejected Pitfalls**: Ferromagnetic `SrRuO3` (`20.8/100`, breaks spin-singlet pairs) and `BaPbO3` (`31.4/100`, `12.7%` lattice mismatch).
 
+5. **Version 2.0 Breakthrough — Scale-Invariant Diagonal Preconditioning (`D^{-1} M D^{-1}`) & `48`-Site Real-Oxide MBE Proof (`checkpoints/v2_48site_mbe.json`)**:
+   - Eliminates `rcond` scale-mismatch truncation across `500×` channel ratios (`3.66 -> 2.27e-15`), strictly restoring $D^{(4\text{ch})} \le D^{(2\text{ch})} \le D^{(1\text{ch})} \le K_{\text{dia}}$ on all `48`-site bilayers (`48site_Kivelson_PureU8_U0`: $D_c^{(4\text{ch})} = +0.458 \pm 0.046$, `10.1σ`, `1.92× La3Ni2O7`; $D_s^{(4\text{ch})}(q_y) = +0.158 \pm 0.056$, `1.55×`).
+   - **Critical `32 → 48` site MBE finding**: On `48` sites (`δ = 1/8, r = 3.61`), direct strong contact (`t_perp = 1.25–1.45`) re-triggers over-hybridization suppression (`LSCO/LaNiO3` direct collapses to $D_s(q_y) = -0.010$ and drops `4×` in $P_d^{(L_0)}$), whereas **spacer-controlled** **`(La3Ni2O7)_1 / LaO / (LaNiO3)_1` (`t_perp = 0.70`)** (`D_c = +0.575 ± 0.029`, **`2.41× La3Ni2O7`, `19.8σ`**, `D_s(q_y) = +0.143`) and **`LSCO / LaO–LaAlO3 / LaNiO3` (`t_perp = 0.75`)** (`D_c = +0.507 ± 0.036`, **`2.13× La3Ni2O7`, `14.1σ`**, `D_s(q_y) = +0.154`, `5.5σ–5.7σ` ODLRO) win decisively!
+
 ---
 
 ## Publication Figures
@@ -38,6 +42,10 @@ This repository contains the complete, deterministic codebase, machine-precision
 | Realistic-$U_1$ Cliff & Interaction-Shifted Dome | Quantitative MBE Oxide Blueprint |
 | :---: | :---: |
 | ![Fig 3](paper/figures/fig3_real_materials_u1_and_dome.png) | ![Fig 4](paper/figures/fig4_mbe_synthesis_blueprint.png) |
+
+| Version 2.0: 48-Site Preconditioned Real Oxide MBE Proof (Spacer vs. Direct) |
+| :---: |
+| ![Fig 5](paper/figures/fig5_v2_48site_real_mbe.png) |
 
 ---
 

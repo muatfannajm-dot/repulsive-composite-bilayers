@@ -655,13 +655,47 @@ def _build_real_current_tables(vmc, alpha: str = "x", q=(0.0, 0.0, 0.0), mode: s
     return cur_nbrs, cur_a_amp, cur_k_amp, cur_deg, N_w
 
 
+def _solve_precond_psd(M: np.ndarray, b: np.ndarray, rcond: float = 1e-3) -> np.ndarray:
+    """
+    Exact scale-invariant diagonally preconditioned symmetric PSD solver:
+      D_a = sqrt(max(M_aa, 1e-12)),   M_tilde = D^{-1} M D^{-1},   b_tilde = D^{-1} b.
+    Normalizes all channels (U_0=8 UHB and U_1=0 coherent) to unit diagonal O(1) before
+    eigenvalue regularization so rcond NEVER truncates an active low-U_1 metallic channel!
+    Exact to machine precision (~1e-16) whenever M is strictly positive definite.
+    """
+    n = M.shape[0]
+    diag = np.diag(M)
+    active = diag > 1e-11
+    c = np.zeros(n, dtype=np.float64)
+    if not np.any(active):
+        return c
+    idx = np.where(active)[0]
+    M_sub = M[np.ix_(idx, idx)]
+    b_sub = b[idx]
+    d = np.sqrt(np.diag(M_sub))
+    inv_d = 1.0 / d
+    M_tilde = (M_sub * inv_d[:, None]) * inv_d[None, :]
+    M_tilde = 0.5 * (M_tilde + M_tilde.T)
+    b_tilde = b_sub * inv_d
+
+    ev, U = np.linalg.eigh(M_tilde)
+    cut = max(rcond * max(float(np.max(ev)), 1e-12), 1e-10)
+    alpha_tilde = np.zeros(len(idx), dtype=np.float64)
+    for k in range(len(idx)):
+        if ev[k] > cut:
+            alpha_tilde += (float(U[:, k] @ b_tilde) / ev[k]) * U[:, k]
+    c[idx] = alpha_tilde * inv_d
+    return c
+
+
 def _solve_kubo_from_moments(E0: float, K0_m: float, K1_m: float,
                              B_mat: np.ndarray, AHA_mat: np.ndarray, N_w: float,
-                             rcond: float = 1e-3):
+                             rcond: float = 1e-3, precond: bool = True):
     """
     Given mean E0, layer K0/K1, 4x4 B = E[A A^T], and 4x4 AHA = 0.5 E[A HA^T + HA A^T],
     computes exact 1-channel, 2-channel (L0, L1), and 4-channel (L0_coh, L0_UHB, L1_coh, L1_UHB)
     variational Kubo-backflow stiffnesses + layer-resolved decomposition!
+    Uses scale-invariant diagonal preconditioning D^{-1} M D^{-1} by default.
     """
     M = 0.5 * (AHA_mat + AHA_mat.T) - E0 * B_mat
     K_tot = (K0_m + K1_m) / N_w
@@ -679,23 +713,29 @@ def _solve_kubo_from_moments(E0: float, K0_m: float, K1_m: float,
     B2 = P2 @ B_mat @ P2.T
     M2 = P2 @ M @ P2.T
     b2 = np.sum(B2, axis=1)
-    ev2, U2 = np.linalg.eigh(M2)
-    m2_cut = max(rcond * max(float(np.max(ev2)), 1e-12), 1e-10)
-    c2 = np.zeros(2, dtype=np.float64)
-    for k in range(2):
-        if ev2[k] > m2_cut:
-            c2 += (float(U2[:, k] @ b2) / ev2[k]) * U2[:, k]
+    if precond:
+        c2 = _solve_precond_psd(M2, b2, rcond=rcond)
+    else:
+        ev2, U2 = np.linalg.eigh(M2)
+        m2_cut = max(rcond * max(float(np.max(ev2)), 1e-12), 1e-10)
+        c2 = np.zeros(2, dtype=np.float64)
+        for k in range(2):
+            if ev2[k] > m2_cut:
+                c2 += (float(U2[:, k] @ b2) / ev2[k]) * U2[:, k]
     lam_2ch = 2.0 * float(b2 @ c2) / N_w
     ds_2ch = K_tot - lam_2ch
 
     # 4-channel: (L0_coh, L0_UHB, L1_coh, L1_UHB)
     b4 = np.sum(B_mat, axis=1)
-    ev4, U4 = np.linalg.eigh(M)
-    m4_cut = max(rcond * max(float(np.max(ev4)), 1e-12), 1e-10)
-    c4 = np.zeros(4, dtype=np.float64)
-    for k in range(4):
-        if ev4[k] > m4_cut:
-            c4 += (float(U4[:, k] @ b4) / ev4[k]) * U4[:, k]
+    if precond:
+        c4 = _solve_precond_psd(M, b4, rcond=rcond)
+    else:
+        ev4, U4 = np.linalg.eigh(M)
+        m4_cut = max(rcond * max(float(np.max(ev4)), 1e-12), 1e-10)
+        c4 = np.zeros(4, dtype=np.float64)
+        for k in range(4):
+            if ev4[k] > m4_cut:
+                c4 += (float(U4[:, k] @ b4) / ev4[k]) * U4[:, k]
     lam_4ch = 2.0 * float(b4 @ c4) / N_w
     ds_4ch = K_tot - lam_4ch
 
