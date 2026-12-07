@@ -1,0 +1,25 @@
+# Python / Numba caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.nbc
+*.nbi
+.pytest_cache/
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.log
