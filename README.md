@@ -1,5 +1,6 @@
 # Composite Repulsive Bilayers: Breaking the High-$T_c$ Phase-Coherence Bottleneck
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24935630.svg)](https://doi.org/10.5281/zenodo.24935630)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![Numba JIT](https://img.shields.io/badge/Numba-JIT%20Parallel-green.svg)](https://numba.pydata.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -94,10 +95,13 @@ python hubbard_vmc/run_real_materials_32.py
 
 ```bibtex
 @misc{Najm2026CompositeBilayers,
-  title  = {Breaking the High-$T_c$ Phase-Coherence Bottleneck in Repulsive Composite Bilayers:
-            Four-Channel Kubo-Backflow Stiffness, Proximity Equilibration, and Oxide MBE Blueprint},
-  author = {Najm, Mustafa},
-  year   = {2026},
-  note   = {Preprint and open-source code repository}
+  title     = {Breaking the High-$T_c$ Phase-Coherence Bottleneck in Repulsive Composite Bilayers:
+               Four-Channel Kubo-Backflow Stiffness, Proximity Equilibration, and Oxide MBE Blueprint},
+  author    = {Najm, Mustafa},
+  year      = {2026},
+  publisher = {Zenodo},
+  version   = {v1.0.0},
+  doi       = {10.5281/zenodo.24935630},
+  url       = {https://doi.org/10.5281/zenodo.24935630}
 }
 ```
