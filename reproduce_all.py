@@ -3,8 +3,8 @@ One-Command Verification & Reproduction Harness for:
   "Breaking the High-Tc Phase-Coherence Bottleneck in Repulsive Composite Bilayers"
 
 Usage:
-  python reproduce_all.py --verify    # Fast machine-precision test suite + MBE screening (< 30s)
-  python reproduce_all.py --figures   # Regenerate all 4 PDF/PNG figures from checkpoints/
+  python reproduce_all.py --verify    # Fast machine-precision test suite + MBE & FormalGen screening
+  python reproduce_all.py --figures   # Regenerate all 6 PDF/PNG figures from checkpoints/
   python reproduce_all.py --all       # Run both --verify and --figures
 """
 
@@ -16,11 +16,12 @@ import time
 
 
 VERIFY_COMMANDS = [
-    ("1/5 Monolayer Peierls ED Ward Identity & C4 Suite", [sys.executable, "hubbard_vmc/test_stiffness_ed.py"]),
-    ("2/5 Complex128 Parlett-Reid, SR Gradient & Holon-Doublon Fock Check", [sys.executable, "hubbard_vmc/test_complex_pfaffian.py"]),
-    ("3/5 4-Channel Kubo-Backflow Exact 3x2x2 ED Benchmark (32.6% -> 92.9%)", [sys.executable, "hubbard_vmc/test_4ch_kubo_ed.py"]),
-    ("4/5 4-Channel Kubo VMC Fock Algebra (1.8e-16) & ED Match", [sys.executable, "hubbard_vmc/test_kubo_4ch_vmc.py"]),
-    ("5/5 Quantitative Oxide Heterostructure MBE Screening Matrix", [sys.executable, "hubbard_vmc/materials_screening.py"]),
+    ("1/6 Monolayer Peierls ED Ward Identity & C4 Suite", [sys.executable, "hubbard_vmc/test_stiffness_ed.py"]),
+    ("2/6 Complex128 Parlett-Reid, SR Gradient & Holon-Doublon Fock Check", [sys.executable, "hubbard_vmc/test_complex_pfaffian.py"]),
+    ("3/6 4-Channel Kubo-Backflow Exact 3x2x2 ED Benchmark (32.6% -> 92.9%)", [sys.executable, "hubbard_vmc/test_4ch_kubo_ed.py"]),
+    ("4/6 4-Channel Kubo VMC Fock Algebra (1.8e-16) & ED Match", [sys.executable, "hubbard_vmc/test_kubo_4ch_vmc.py"]),
+    ("5/6 Quantitative Oxide Heterostructure MBE Screening Matrix", [sys.executable, "hubbard_vmc/materials_screening.py"]),
+    ("6/6 Phase 2 FormalGen 750-Chain Compositional Pruner (93.33% Reduction)", [sys.executable, "hubbard_vmc/formalgen_supercond.py"]),
 ]
 
 
@@ -38,7 +39,7 @@ def run_step(title: str, cmd: list):
 def main():
     parser = argparse.ArgumentParser(description="Verify engines and regenerate publication figures.")
     parser.add_argument("--verify", action="store_true", help="Run all machine-precision unit tests & screening.")
-    parser.add_argument("--figures", action="store_true", help="Regenerate all 4 PDF/PNG publication figures.")
+    parser.add_argument("--figures", action="store_true", help="Regenerate all 6 PDF/PNG publication figures.")
     parser.add_argument("--all", action="store_true", help="Run both verification and figure generation.")
     args = parser.parse_args()
 
@@ -51,7 +52,8 @@ def main():
             run_step(title, cmd)
 
     if args.figures or args.all:
-        run_step("Generate All 4 Publication Figures (PDF + 300 DPI PNG)", [sys.executable, "paper/generate_figures.py"])
+        run_step("Generate Publication Figures 1-5 (PDF + 300 DPI PNG)", [sys.executable, "paper/generate_figures.py"])
+        run_step("Generate Phase 2 Publication Figure 6 (PDF + 300 DPI PNG)", [sys.executable, "paper/generate_phase2_figure.py"])
 
     print(f"\nALL REQUESTED STEPS PASSED in {time.perf_counter() - t_start:.1f}s.")
 

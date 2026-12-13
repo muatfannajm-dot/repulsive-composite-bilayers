@@ -31,6 +31,13 @@ This repository contains the complete, deterministic codebase, machine-precision
    - Eliminates `rcond` scale-mismatch truncation across `500×` channel ratios (`3.66 -> 2.27e-15`), strictly restoring $D^{(4\text{ch})} \le D^{(2\text{ch})} \le D^{(1\text{ch})} \le K_{\text{dia}}$ on all `48`-site bilayers (`48site_Kivelson_PureU8_U0`: $D_c^{(4\text{ch})} = +0.458 \pm 0.046$, `10.1σ`, `1.92× La3Ni2O7`; $D_s^{(4\text{ch})}(q_y) = +0.158 \pm 0.056$, `1.55×`).
    - **Critical `32 → 48` site MBE finding**: On `48` sites (`δ = 1/8, r = 3.61`), direct strong contact (`t_perp = 1.25–1.45`) re-triggers over-hybridization suppression (`LSCO/LaNiO3` direct collapses to $D_s(q_y) = -0.010$ and drops `4×` in $P_d^{(L_0)}$), whereas **spacer-controlled** **`(La3Ni2O7)_1 / LaO / (LaNiO3)_1` (`t_perp = 0.70`)** (`D_c = +0.575 ± 0.029`, **`2.41× La3Ni2O7`, `19.8σ`**, `D_s(q_y) = +0.143`) and **`LSCO / LaO–LaAlO3 / LaNiO3` (`t_perp = 0.75`)** (`D_c = +0.507 ± 0.036`, **`2.13× La3Ni2O7`, `14.1σ`**, `D_s(q_y) = +0.154`, `5.5σ–5.7σ` ODLRO) win decisively!
 
+6. **Version 3.0 (Phase 2) — `FormalGen`-Inspired Compositional Discovery & Cross-Family `48`-Site Champions ([`phase2_compositional_discoveries.md`](phase2_compositional_discoveries.md))**:
+   - Applying category-theoretic interface-compatibility pruning (`6` physical predicates across `10` active pairing modules × `15` metallic buses × `5` spacer morphisms = `750` candidate chains, inspired by [`arXiv:2611.41809v1`](https://arxiv.org/abs/2611.41809v1)) eliminates `700` (`93.33%`) incompatible structures before simulation and leaves `50` verified candidates.
+   - Direct `48`-site (`6×4×2`, exact $\delta = 1/8, V = 0$) scale-invariant `SU(2)` Pfaffian + 4-ch Kubo simulations uncover three new cross-family champions outperforming `La3Ni2O7` (`D_c = 107.2 meV`, `D_s(q_y) = 45.9 meV`):
+     - **`Nd0.8Sr0.2NiO2 / LaO / SrIrO3`** (`0.13%` strain, $t_0 = 0.37\text{ eV}$): **`D_s^(4ch)(q_y)/pi = +0.2852 ± 0.0513` (`5.6σ`, `105.5 meV` = `2.30×` physical / `2.80×` dimensionless!)**, `D_c = +0.5167 ± 0.0385` (`191.2 meV`), `131%` proximity pairing (`0.0097 / 0.0127`) — subject to future explicit `SOC` verification (`0.45 eV`).
+     - **`FeSe (1 u.c.) / LaO / LaNiO3`** (`1.80%` strain, $t_0 = 0.32\text{ eV}$): **`D_c^(4ch)(q=0)/pi = +1.0421 ± 0.0134` (`333.5 meV` = `3.11×`!)**, `108%` proximity pairing (`0.0119 / 0.0128`, `12.8σ`), `D_s^(2ch)(q_y) = +0.229` (`+0.314` on `32` sites) — motivating `5`-orbital $t_{2g}$ verification.
+     - **`Bi-2212 / LaO / LaNiO3`** (`0.34%` strain, $t_0 = 0.38\text{ eV}$): cleanly single-band $d_{x^2-y^2}$, **`D_c = +0.4695 ± 0.0583` (`178.4 meV`, `8.1σ`)**, **`D_s(q_y) = +0.1651 ± 0.0910` (`62.7 meV`)**.
+
 ---
 
 ## Publication Figures
@@ -43,9 +50,9 @@ This repository contains the complete, deterministic codebase, machine-precision
 | :---: | :---: |
 | ![Fig 3](paper/figures/fig3_real_materials_u1_and_dome.png) | ![Fig 4](paper/figures/fig4_mbe_synthesis_blueprint.png) |
 
-| Version 2.0: 48-Site Preconditioned Real Oxide MBE Proof (Spacer vs. Direct) |
-| :---: |
-| ![Fig 5](paper/figures/fig5_v2_48site_real_mbe.png) |
+| Version 2.0: 48-Site Real Oxide MBE Proof (Spacer vs. Direct) | Version 3.0 (Phase 2): FormalGen 750-Chain Pruning & 48-Site Champions |
+| :---: | :---: |
+| ![Fig 5](paper/figures/fig5_v2_48site_real_mbe.png) | ![Fig 6](paper/figures/fig6_phase2_formalgen_discoveries.png) |
 
 ---
 
@@ -58,12 +65,14 @@ pip install -r requirements.txt
 #    ED Ward identity + complex128 Parlett-Reid/Fock + 4-ch Kubo 1.8e-16 Fock + MBE screening
 python reproduce_all.py --verify
 
-# 2. Regenerate all 4 vector PDF + 300 DPI PNG publication figures directly from checkpoints/
+# 2. Regenerate all 6 vector PDF + 300 DPI PNG publication figures directly from checkpoints/
 python reproduce_all.py --figures
 
 # 3. Re-run full production campaigns (optional; all outputs already cached in checkpoints/)
 python hubbard_vmc/run_4ch_kubo_32_48.py
 python hubbard_vmc/run_real_materials_32.py
+python hubbard_vmc/run_v2_48site_mbe.py
+python hubbard_vmc/run_phase2_discoveries.py
 ```
 
 ---
@@ -71,7 +80,7 @@ python hubbard_vmc/run_real_materials_32.py
 ## Repository Structure
 
 - `paper/manuscript_arxiv.tex` & `paper/references.bib` — Complete `REVTeX 4.2` `arXiv`-ready manuscript & bibliography
-- `paper/generate_figures.py` & `paper/figures/` — Deterministic figure generator and `300 DPI` `PDF`/`PNG` outputs
+- `paper/generate_figures.py`, `paper/generate_phase2_figure.py` & `paper/figures/` — Deterministic figure generators (`Figs. 1–6`) and `300 DPI` `PDF`/`PNG` outputs
 - `manuscript_heterobilayer.md` — Full Markdown manuscript with direct workspace cross-links
 - `reproduce_all.py` — One-command verification and figure regeneration harness
 - `hubbard_vmc/` — Core engines and benchmarks:
@@ -79,16 +88,18 @@ python hubbard_vmc/run_real_materials_32.py
   - `complex_pfaffian_vmc.py`, `test_complex_pfaffian.py` — `complex128` `SU(2) S=0` Pfaffian mVMC + Holon–Doublon backflow + layer-resolved Hellmann–Feynman current
   - `kubo_4ch_vmc.py`, `test_4ch_kubo_ed.py`, `test_kubo_4ch_vmc.py` — 4-Channel Hubbard-Band-Resolved Variational Kubo-Backflow engine & tests
   - `run_4ch_kubo_32_48.py`, `polish_48site_kubo.py`, `measure_meissner_hf_32_48.py` — `32`-site & `48`-site production campaigns
-  - `materials_screening.py`, `run_real_materials_32.py` — Quantitative oxide MBE downfolding, `U_1` tolerance sweep, and real-material simulations
-- `checkpoints/` — Verbatim JSON outputs (`kubo_4ch_32_48.json`, `meissner_hf_32_48.json`, `real_materials_32.json`, `materials_screening.json`, `heterobilayer_exact_ed.json`, `stiffness_exact_ed.json`)
+  - `materials_screening.py`, `run_real_materials_32.py`, `run_v2_48site_mbe.py` — Quantitative oxide MBE downfolding, `U_1` tolerance sweep, and `32`/`48`-site real-material simulations
+  - `formalgen_supercond.py`, `run_phase2_discoveries.py` — Phase 2 `FormalGen`-inspired `750`-chain compositional pruner and cross-family `32`/`48`-site verification
+- `phase2_compositional_discoveries.md` — Full Phase 2 compositional discovery & cross-family verification report
+- `checkpoints/` — Verbatim JSON outputs (`kubo_4ch_32_48.json`, `meissner_hf_32_48.json`, `real_materials_32.json`, `materials_screening.json`, `v2_48site_mbe.json`, `formalgen_compositional_screening.json`, `phase2_discoveries.json`, `heterobilayer_exact_ed.json`, `stiffness_exact_ed.json`)
 
 ---
 
 ## Honest Limitations
 
-- Transverse $q_y = 2\pi / L_y$ measurements on $L_y = 4$ retain finite orbital susceptibility $\chi_{\text{orb}} q_y^2$; full thermodynamic extrapolation requires $L_y = 6, 8$ on multi-GPU clusters.
-- On `48`-site `6×4×2` $U_1 = 0$ bilayers, low-energy metallic modes create SVD `rcond` sensitivity in `4ch` at $q = 0$ (transparently documented via strict `2ch` variational bounds in `manuscript_heterobilayer.md`); diagonal preconditioning ($D^{-1/2} M D^{-1/2}$) and 2nd-order Krylov terms are natural extensions.
-- Single-band downfolded oxide parameters should be refined with full multi-orbital interface `DFT+cRPA` relaxation prior to final thin-film growth optimization.
+- Transverse $q_y = 2\pi / L_y$ measurements on $L_y = 4$ retain finite orbital susceptibility $\chi_{\text{orb}} q_y^2$; full thermodynamic extrapolation requires $L_y = 6, 8$ on multi-GPU clusters (with `p = 1, 2` Lanczos projection).
+- Scale-invariant diagonal preconditioning ($D^{-1} M D^{-1}$, introduced in `v2.0.0`) resolves the `v1.0.0` SVD `rcond` scale-mismatch sensitivity on `48`-site `U_1 = 0` bilayers; adding 2nd-order Krylov terms remains a natural algorithmic extension.
+- Single-band `SU(2)` downfolded parameters neglect explicit spin-orbit coupling (`SOC ≈ 0.45 eV` in `5d` `SrIrO3`) and multi-orbital $t_{2g}$ ($s^\pm$) structure in `FeSe`; full multi-orbital interface `DFT+cRPA+DMFT` calculations and epitaxial MBE experiments are required prior to thin-film optimization.
 
 ---
 
@@ -108,8 +119,8 @@ python hubbard_vmc/run_real_materials_32.py
   author    = {Najm, Mustafa},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {v1.0.0},
-  doi       = {10.5281/zenodo.24935630},
-  url       = {https://doi.org/10.5281/zenodo.24935630}
+  note      = {Concept DOI 10.5281/zenodo.24935629 (v1.0.0: 10.5281/zenodo.24935630; v2.0.0: 10.5281/zenodo.24942358)},
+  doi       = {10.5281/zenodo.24935629},
+  url       = {https://doi.org/10.5281/zenodo.24935629}
 }
 ```
