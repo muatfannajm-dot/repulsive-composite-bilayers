@@ -1,6 +1,6 @@
 # Composite Repulsive Bilayers: Breaking the High-$T_c$ Phase-Coherence Bottleneck
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24935630.svg)](https://doi.org/10.5281/zenodo.24935630)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25140837.svg)](https://doi.org/10.5281/zenodo.25140837)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![Numba JIT](https://img.shields.io/badge/Numba-JIT%20Parallel-green.svg)](https://numba.pydata.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -38,6 +38,10 @@ This repository contains the complete, deterministic codebase, machine-precision
      - **`FeSe (1 u.c.) / LaO / LaNiO3`** (`1.80%` strain, $t_0 = 0.32\text{ eV}$): **`D_c^(4ch)(q=0)/pi = +1.0421 ± 0.0134` (`333.5 meV` = `3.11×`!)**, `108%` proximity pairing (`0.0119 / 0.0128`, `12.8σ`), `D_s^(2ch)(q_y) = +0.229` (`+0.314` on `32` sites) — motivating `5`-orbital $t_{2g}$ verification.
      - **`Bi-2212 / LaO / LaNiO3`** (`0.34%` strain, $t_0 = 0.38\text{ eV}$): cleanly single-band $d_{x^2-y^2}$, **`D_c = +0.4695 ± 0.0583` (`178.4 meV`, `8.1σ`)**, **`D_s(q_y) = +0.1651 ± 0.0910` (`62.7 meV`)**.
 
+7. **Version 4.0 (Phase 3) — Exact Full-Spin-Space `SOC` & Multi-Orbital Slater-Kanamori Stress Tests ([`phase3_soc_and_multiorbital_ed.md`](phase3_soc_and_multiorbital_ed.md))**:
+   - **Discovery A — Exact Rashba `SOC` Meissner Window & `+72%` Pairing Boost (`Nd0.8Sr0.2NiO2 / LaO / SrIrO3`, `3×2×2`, `735,471` states)**: Unlike ferromagnetic `SrRuO3` (`h_z = 1.00`, which triggers a Pauli transition to $S_z = 1$ and annihilates $P_d^{(L_{01})} = 0$ and $D_s = -0.106$), TRS-preserving Rashba `SOC` in `SrIrO3` monotonically boosts active-layer $d$-wave pairing by up to **`+72%`** (`0.0123 -> 0.0212`) and helical $p$-wave triplet conversion by **`+45%`**, while preserving `60%–76.5%` of transverse Meissner stiffness inside the spacer-attenuated window **$\alpha_R \lesssim 0.60\,t_0 \approx 0.22\text{ eV}$** (`D_s = +0.0959` at `0.25`, `+0.0749` at `0.45`, before Van Vleck paramagnetic softening turns $D_s < 0$ at $\alpha_R \ge 0.80$).
+   - **Discovery B — Honest Self-Falsification of Single-Band `FeSe`: Hund's-Metal Stiffness-vs-Pairing Decoupling (`FeSe (2-Orbital) / LaO / LaNiO3`, `627,264` states)**: Adding rotationally invariant Slater-Kanamori Hund's coupling (`J_H / U = 0.00 -> 0.25`) strengthens 2D $s^\pm$ pairing (`0.450 -> 0.578`) and keeps `LaNiO3` bus proximity **`6.5×` amplified**, **yet quenches coherent charge stiffness `D_c` above $J_H/U_c \approx 0.14$** (`+1.145 -> -0.117 -> -0.828`) — proving why single-band `3d^9` cuprates and nickelates (`La3Ni2O7/LaNiO3`, `Bi-2212/LaNiO3`, `NdNiO2/LaO/SrIrO3`) outperform high-`J_H` iron chalcogenides.
+
 ---
 
 ## Publication Figures
@@ -54,6 +58,10 @@ This repository contains the complete, deterministic codebase, machine-precision
 | :---: | :---: |
 | ![Fig 5](paper/figures/fig5_v2_48site_real_mbe.png) | ![Fig 6](paper/figures/fig6_phase2_formalgen_discoveries.png) |
 
+| Version 4.0 (Phase 3): Exact `3×2×2` Rashba `SOC` Window & `2`-Orbital Slater-Kanamori Hund's Quench |
+| :---: |
+| ![Fig 7](paper/figures/fig7_phase3_soc_and_kanamori.png) |
+
 ---
 
 ## Quick Start & Reproducibility
@@ -65,7 +73,7 @@ pip install -r requirements.txt
 #    ED Ward identity + complex128 Parlett-Reid/Fock + 4-ch Kubo 1.8e-16 Fock + MBE screening
 python reproduce_all.py --verify
 
-# 2. Regenerate all 6 vector PDF + 300 DPI PNG publication figures directly from checkpoints/
+# 2. Regenerate all 7 vector PDF + 300 DPI PNG publication figures directly from checkpoints/
 python reproduce_all.py --figures
 
 # 3. Re-run full production campaigns (optional; all outputs already cached in checkpoints/)
@@ -73,6 +81,7 @@ python hubbard_vmc/run_4ch_kubo_32_48.py
 python hubbard_vmc/run_real_materials_32.py
 python hubbard_vmc/run_v2_48site_mbe.py
 python hubbard_vmc/run_phase2_discoveries.py
+python hubbard_vmc/run_phase3_soc_multiorb_ed.py
 ```
 
 ---
@@ -80,7 +89,7 @@ python hubbard_vmc/run_phase2_discoveries.py
 ## Repository Structure
 
 - `paper/manuscript_arxiv.tex` & `paper/references.bib` — Complete `REVTeX 4.2` `arXiv`-ready manuscript & bibliography
-- `paper/generate_figures.py`, `paper/generate_phase2_figure.py` & `paper/figures/` — Deterministic figure generators (`Figs. 1–6`) and `300 DPI` `PDF`/`PNG` outputs
+- `paper/generate_figures.py`, `paper/generate_phase2_figure.py`, `paper/generate_phase3_figure.py` & `paper/figures/` — Deterministic figure generators (`Figs. 1–7`) and `300 DPI` `PDF`/`PNG` outputs
 - `manuscript_heterobilayer.md` — Full Markdown manuscript with direct workspace cross-links
 - `reproduce_all.py` — One-command verification and figure regeneration harness
 - `hubbard_vmc/` — Core engines and benchmarks:
@@ -90,8 +99,10 @@ python hubbard_vmc/run_phase2_discoveries.py
   - `run_4ch_kubo_32_48.py`, `polish_48site_kubo.py`, `measure_meissner_hf_32_48.py` — `32`-site & `48`-site production campaigns
   - `materials_screening.py`, `run_real_materials_32.py`, `run_v2_48site_mbe.py` — Quantitative oxide MBE downfolding, `U_1` tolerance sweep, and `32`/`48`-site real-material simulations
   - `formalgen_supercond.py`, `run_phase2_discoveries.py` — Phase 2 `FormalGen`-inspired `750`-chain compositional pruner and cross-family `32`/`48`-site verification
+  - `soc_multiorb_ed.py`, `run_phase3_soc_multiorb_ed.py` — Phase 3 full-spin-space Rashba `SOC` (`3×2×2`, `735,471` states) & 2-orbital Slater-Kanamori (`627,264` states) exact ED engines
 - `phase2_compositional_discoveries.md` — Full Phase 2 compositional discovery & cross-family verification report
-- `checkpoints/` — Verbatim JSON outputs (`kubo_4ch_32_48.json`, `meissner_hf_32_48.json`, `real_materials_32.json`, `materials_screening.json`, `v2_48site_mbe.json`, `formalgen_compositional_screening.json`, `phase2_discoveries.json`, `heterobilayer_exact_ed.json`, `stiffness_exact_ed.json`)
+- `phase3_soc_and_multiorbital_ed.md` — Full Phase 3 exact `SOC` window & Hund's-metal self-falsification report
+- `checkpoints/` — Verbatim JSON outputs (`kubo_4ch_32_48.json`, `meissner_hf_32_48.json`, `real_materials_32.json`, `materials_screening.json`, `v2_48site_mbe.json`, `formalgen_compositional_screening.json`, `phase2_discoveries.json`, `phase3_soc_multiorb_ed.json`, `heterobilayer_exact_ed.json`, `stiffness_exact_ed.json`)
 
 ---
 
@@ -99,7 +110,7 @@ python hubbard_vmc/run_phase2_discoveries.py
 
 - Transverse $q_y = 2\pi / L_y$ measurements on $L_y = 4$ retain finite orbital susceptibility $\chi_{\text{orb}} q_y^2$; full thermodynamic extrapolation requires $L_y = 6, 8$ on multi-GPU clusters (with `p = 1, 2` Lanczos projection).
 - Scale-invariant diagonal preconditioning ($D^{-1} M D^{-1}$, introduced in `v2.0.0`) resolves the `v1.0.0` SVD `rcond` scale-mismatch sensitivity on `48`-site `U_1 = 0` bilayers; adding 2nd-order Krylov terms remains a natural algorithmic extension.
-- Single-band `SU(2)` downfolded parameters neglect explicit spin-orbit coupling (`SOC ≈ 0.45 eV` in `5d` `SrIrO3`) and multi-orbital $t_{2g}$ ($s^\pm$) structure in `FeSe`; full multi-orbital interface `DFT+cRPA+DMFT` calculations and epitaxial MBE experiments are required prior to thin-film optimization.
+- Phase 3 (`v4.0.0`) directly resolves the single-band `SOC` (`NdNiO2/LaO/SrIrO3`) and 2-orbital Hund's-coupling (`FeSe/LaO/LaNiO3`) caveats via exact diagonalization on `12`–`24` spin-orbitals; full `5`-orbital `DFT+cRPA+DMFT` interface relaxation and physical `ALL-MBE` + two-coil mutual inductance experiments remain the decisive next steps beyond CPU exact/variational models.
 
 ---
 
@@ -119,7 +130,7 @@ python hubbard_vmc/run_phase2_discoveries.py
   author    = {Najm, Mustafa},
   year      = {2026},
   publisher = {Zenodo},
-  note      = {Concept DOI 10.5281/zenodo.24935629 (v1.0.0: 10.5281/zenodo.24935630; v2.0.0: 10.5281/zenodo.24942358)},
+  note      = {Concept DOI 10.5281/zenodo.24935629 (v1.0.0: 10.5281/zenodo.24935630; v2.0.0: 10.5281/zenodo.24942358; v3.0.0: 10.5281/zenodo.25140837)},
   doi       = {10.5281/zenodo.24935629},
   url       = {https://doi.org/10.5281/zenodo.24935629}
 }
